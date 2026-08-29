@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>无聊的网站</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .transition-bg {
+                transition: background-color 0.5s ease;
+            }
+            .animate-marquee {
+                animation: marquee 30s linear infinite;
+            }
+            @keyframes marquee {
+                0% {
+                    transform: translateX(100%);
+                }
+                100% {
+                    transform: translateX(-100%);
+                }
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center transition-bg bg-gray-100">
+    <div class="container mx-auto px-4 py-8 text-center">
+        <h1 class="text-[clamp(2rem,5vw,4rem)] font-bold text-gray-800 mb-6">无聊的网站</h1>
+        <p class="text-[clamp(1rem,2vw,1.25rem)] text-gray-600 mb-8 max-w-2xl mx-auto">
+            点击屏幕任意位置改变背景颜色，或者点击下方按钮生成随机颜色
+        </p>
+        <div class="mb-8 p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg inline-block">
+            <p class="text-gray-500 mb-2">当前颜色</p>
+            <p id="colorCode" class="text-2xl font-mono font-bold text-primary">#3b82f6</p>
+        </div>
+        <button id="changeColorBtn" class="px-6 py-3 bg-primary hover:bg-primary/90 text-white rounded-full shadow-lg transform transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2">
+            <i class="fa fa-magic mr-2"></i>生成随机颜色
+        </button>
+        <div class="mt-8 text-gray-400 text-sm">
+            <p>已点击 <span id="clickCount" class="font-bold text-primary">0</span> 次</p>
+        </div>
+
+        <!-- 新增无聊功能区域 -->
+        <div class="mt-12 space-y-8">
+            <!-- 缓慢计数的计时器 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg">
+                <p class="text-gray-500 mb-2">缓慢计时器</p>
+                <p id="slowCounter" class="text-2xl font-mono font-bold text-primary">0</p>
+                <p class="text-xs text-gray-400 mt-2">每5秒增加1</p>
+            </div>
+
+            <!-- 随机无聊文字 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg">
+                <p class="text-gray-500 mb-2">今日无聊语录</p>
+                <p id="boringText" class="text-lg font-medium text-gray-700 min-h-[40px]">点击屏幕开始显示...</p>
+            </div>
+
+            <!-- 来回移动的小方块 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg">
+                <p class="text-gray-500 mb-4">移动方块</p>
+                <div class="relative h-16 bg-gray-100 rounded-full overflow-hidden">
+                    <div id="movingSquare" class="absolute top-1/2 left-0 w-6 h-6 bg-primary rounded-full transform -translate-y-1/2 transition-all linear"></div>
+                </div>
+            </div>
+
+            <!-- 虚假系统优化 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg">
+                <p class="text-gray-500 mb-3">系统优化大师</p>
+                <button id="optimizeSystemBtn" class="px-6 py-3 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition focus:outline-none focus:ring-1 focus:ring-gray-300 mb-3">
+                    <i class="fa fa-cogs mr-2"></i>开始系统优化
+                </button>
+                <div class="w-full bg-gray-200 rounded-full h-2 mb-2 hidden" id="optimizationProgressBar">
+                    <div id="optimizationProgress" class="bg-primary h-2 rounded-full" style="width: 0%"></div>
+                </div>
+                <p id="optimizationMessage" class="text-sm text-gray-500">点击开始优化您的系统性能！</p>
+            </div>
+
+            <!-- 反向操作按钮 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg">
+                <p class="text-gray-500 mb-3">高级控制区</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="increaseBtn" class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition focus:outline-none focus:ring-1 focus:ring-gray-300">
+                        <i class="fa fa-plus mr-1"></i>增加
+                    </button>
+                    <button id="decreaseBtn" class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition focus:outline-none focus:ring-1 focus:ring-gray-300">
+                        <i class="fa fa-minus mr-1"></i>减少
+                    </button>
+                </div>
+                <p id="reverseControlValue" class="mt-3 text-xl font-mono font-bold text-primary">0</p>
+                <p id="reverseControlMessage" class="text-sm text-gray-500">试试看这两个按钮有什么用</p>
+            </div>
+
+            <!-- 千次点击挑战 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg">
+                <p class="text-gray-500 mb-3">千次点击挑战</p>
+                <div class="flex items-center gap-4 mb-3">
+                    <button id="thousandClickBtn" class="px-6 py-3 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition focus:outline-none focus:ring-1 focus:ring-gray-300">
+                        <i class="fa fa-hand-pointer-o mr-2"></i>点击我 (0/1000)
+                    </button>
+                    <div class="text-xl font-mono font-bold text-primary" id="clickCounter">0</div>
+                </div>
+                <p id="clickChallengeMessage" class="text-sm text-gray-500">点击1000次即可获胜！</p>
+            </div>
+
+            <!-- 无聊新闻跑马灯 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg overflow-hidden">
+                <p class="text-gray-500 mb-2">今日无聊新闻</p>
+                <div class="whitespace-nowrap animate-marquee-slow text-gray-600">
+                    本地男子发现冰箱里的牛奶还有2天过期 | 研究表明：盯着墙看超过3分钟会感到无聊 | 天气预报：明天天气与今天相似 | 专家建议：多喝水对身体有好处 | 最新调查：大多数人不喜欢等待 | 本地公园发现一只松鼠在找食物 | 科学家称：时间会慢慢流逝 | 据报道：今天是本周的某一天 | 健康提示：保持呼吸对生存至关重要
+                </div>
+            </div>
+
+            <!-- 自动消失笔记 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg">
+                <p class="text-gray-500 mb-3">临时笔记区</p>
+                <textarea id="disappearingNotes" placeholder="输入内容后将在15秒后消失..." class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary" rows="3"></textarea>
+                <p id="notesMessage" class="mt-2 text-sm text-gray-500 h-5">提示：内容将自动消失，无法保存</p>
+            </div>
+
+            <!-- 反向进度条 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg">
+                <p class="text-gray-500 mb-3">目标进度</p>
+                <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                    <div id="reverseProgressBar" class="bg-primary h-2 rounded-full" style="width: 100%"></div>
+                </div>
+                <button id="progressButton" class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition focus:outline-none focus:ring-1 focus:ring-gray-300">
+                    <i class="fa fa-minus mr-1"></i>减少进度
+                </button>
+                <p id="progressMessage" class="mt-2 text-sm text-gray-500 h-5"></p>
+            </div>
+
+            <!-- 超延迟按钮 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg">
+                <p class="text-gray-500 mb-3">耐心测试</p>
+                <button id="delayedButton" class="px-6 py-3 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition focus:outline-none focus:ring-1 focus:ring-gray-300">
+                    <i class="fa fa-clock-o mr-2"></i>点击后等待10秒
+                </button>
+                <p id="delayedMessage" class="mt-2 text-sm text-gray-500 h-5"></p>
+            </div>
+
+            <!-- 虚假搜索功能 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg">
+                <p class="text-gray-500 mb-3">站内搜索</p>
+                <div class="flex gap-2">
+                    <input type="text" id="fakeSearchInput" placeholder="搜索任何内容..." class="flex-1 p-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary">
+                    <button id="fakeSearchButton" class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition focus:outline-none focus:ring-1 focus:ring-gray-300">
+                        <i class="fa fa-search mr-1"></i>搜索
+                    </button>
+                </div>
+                <p id="searchMessage" class="mt-2 text-sm text-gray-500 h-5"></p>
+            </div>
+
+            <!-- 虚假深色模式切换 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg">
+                <p class="text-gray-500 mb-3">界面设置</p>
+                <label class="inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="darkModeToggle" class="sr-only peer">
+                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    <span class="ml-3 text-gray-700">切换深色模式</span>
+                </label>
+                <p id="darkModeMessage" class="mt-2 text-sm text-gray-500 h-5"></p>
+            </div>
+
+            <!-- 虚假文本保存 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg">
+                <p class="text-gray-500 mb-3">文本保存区</p>
+                <input type="text" id="uselessTextInput" placeholder="输入任何内容..." class="w-full p-2 border border-gray-300 rounded mb-2 focus:outline-none focus:ring-1 focus:ring-primary">
+                <button id="saveTextButton" class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition focus:outline-none focus:ring-1 focus:ring-gray-300">
+                    <i class="fa fa-save mr-1"></i>保存文本
+                </button>
+                <p id="saveMessage" class="mt-2 text-sm text-gray-500 h-5"></p>
+            </div>
+
+            <!-- 虚假加载按钮 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg">
+                <p class="text-gray-500 mb-3">系统优化中</p>
+                <button id="loadingButton" class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition focus:outline-none focus:ring-1 focus:ring-gray-300">
+                    <i class="fa fa-spinner mr-2"></i>优化系统(请勿点击)
+                </button>
+                <p id="loadingMessage" class="mt-2 text-sm text-gray-500 h-5"></p>
+            </div>
+
+            <!-- 无用按钮 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg">
+                <p class="text-gray-500 mb-3">无用功能区</p>
+                <button id="uselessButton" class="px-4 py-2 border border-gray-300 rounded hover:bg-gray-100 transition focus:outline-none focus:ring-1 focus:ring-gray-300">
+                    点击我(毫无作用)
+                </button>
+                <p id="uselessMessage" class="mt-2 text-sm text-gray-500 h-5"></p>
+            </div>
+
+            <!-- 无聊跑马灯 -->
+            <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-lg overflow-hidden">
+                <p class="text-gray-500 mb-2">无聊滚动文字</p>
+                <div class="whitespace-nowrap animate-marquee text-gray-600">
+                    这是一条无聊的滚动文字... 真的非常无聊... 为什么要看这个... 继续滚动中... 永远不会结束... 你已经浪费了3秒钟... 还在看吗... 太无聊了...
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer class="mt-auto py-4 text-gray-500 text-sm">
+        <p>一个无聊的网站 &copy; 2025</p>
+    <!-- 虚假系统更新通知 -->
+    <div id="fakeUpdateNotification" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-white p-4 rounded-lg shadow-lg border-l-4 border-primary hidden z-50 max-w-md w-full">
+        <div class="flex justify-between items-start mb-2">
+            <h3 class="font-medium text-gray-800"><i class="fa fa-exclamation-circle text-primary mr-2"></i>系统更新</h3>
+            <button id="closeUpdateBtn" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times"></i></button>
+        </div>
+        <p class="text-sm text-gray-600 mb-3">正在准备更新系统组件，请不要关闭窗口...</p>
+        <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+            <div id="updateProgress" class="bg-primary h-2 rounded-full" style="width: 0%"></div>
+        </div>
+        <p id="updateStatus" class="text-xs text-gray-500">准备中...</p>
+    </div>
+
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>
